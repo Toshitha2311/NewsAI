@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsAI — Multilingual AI News</title>
+<style>
+:root{--bg:#0F1117;--bg2:#1A1D27;--bg3:#22263A;--bg4:#2A2F47;--surface:#1E2235;
+--pri:#6C63FF;--pri2:#8B85FF;--pri-l:rgba(108,99,255,.15);
+--teal:#00D2FF;--green:#00C896;--gold:#FFD700;--rose:#FF6B6B;
+--text:#F0F2FF;--text2:#A0A8C8;--text3:#6B7299;
+--border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+--sh:0 4px 20px rgba(0,0,0,.4);--sh2:0 10px 40px rgba(0,0,0,.5);
+--r:10px;--r2:16px;--r3:22px;}
+[data-theme="light"]{--bg:#F0F4FF;--bg2:#FFFFFF;--bg3:#F5F7FF;--bg4:#E8EDFF;
+--surface:#FFFFFF;--text:#1A1D2E;--text2:#5A6080;--text3:#9CA3C8;
+--border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);
+--sh:0 4px 20px rgba(100,100,200,.1);--sh2:0 10px 40px rgba(100,100,200,.15);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--pri);border-radius:3px}
+ 
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dotBounce{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1}}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.5)}50%{box-shadow:0 0 0 12px rgba(255,107,107,0)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes toastSlide{from{opacity:0;transform:translateX(100px)}to{opacity:1;transform:none}}
+@keyframes floatOrb{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+@keyframes gradBg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+ 
+/* ── AUTH ── */
+#auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0F1117,#1A1240,#0D1B3E,#0F1117);background-size:400% 400%;animation:gradBg 8s ease infinite;}
+.auth-orb{position:absolute;border-radius:50%;pointer-events:none;animation:floatOrb 8s ease-in-out infinite;}
+.auth-orb1{width:400px;height:400px;background:radial-gradient(circle,rgba(108,99,255,.15),transparent);top:-100px;left:-100px;}
+.auth-orb2{width:300px;height:300px;background:radial-gradient(circle,rgba(0,210,255,.1),transparent);bottom:-50px;right:-50px;animation-delay:3s;}
+.auth-card{background:rgba(26,29,39,.96);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:24px;padding:2.5rem;width:100%;max-width:440px;box-shadow:var(--sh2);animation:fadeUp .5s ease;}
+.auth-logo{display:flex;align-items:center;gap:.65rem;justify-content:center;margin-bottom:1.75rem;}
+.auth-logo-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--pri),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 16px rgba(108,99,255,.3);}
+.auth-logo-text{font-size:1.65rem;font-weight:800;background:linear-gradient(90deg,var(--pri2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-title{font-size:1.5rem;font-weight:800;text-align:center;color:var(--text);margin-bottom:.3rem;}
+.auth-sub{font-size:.84rem;color:var(--text2);text-align:center;margin-bottom:1.75rem;}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-bottom:1.5rem;background:var(--bg3);border-radius:12px;padding:.28rem;}
+.auth-tab{padding:.58rem;border-radius:8px;border:none;background:none;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text2);font-family:inherit;}
+.auth-tab.active{background:linear-gradient(135deg,var(--pri),var(--teal));color:#fff;box-shadow:0 2px 10px rgba(108,99,255,.3);}
+.inp-wrap{margin-bottom:.95rem;}
+.inp-wrap label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.28rem;}
+.inp-wrap input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:.62rem 1rem;font-family:inherit;font-size:.88rem;color:var(--text);outline:none;transition:all .2s;}
+.inp-wrap input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(108,99,255,.15);}
+.inp-wrap input.err{border-color:var(--rose);}
+.field-err{font-size:.69rem;color:var(--rose);margin-top:.22rem;}
+.pw-bar-wrap{display:flex;gap:.25rem;margin-top:.35rem;}
+.pw-bar{flex:1;height:3px;border-radius:2px;background:var(--bg4);transition:background .3s;}
+.btn-auth{width:100%;background:linear-gradient(135deg,var(--pri),var(--teal));color:#fff;border:none;border-radius:50px;padding:.78rem;font-size:.92rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all .25s;margin-top:.5rem;box-shadow:0 4px 20px rgba(108,99,255,.3);}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(108,99,255,.45);}
+.btn-auth:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.auth-divider{display:flex;align-items:center;gap:.75rem;margin:1.15rem 0;color:var(--text3);font-size:.78rem;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.social-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem;border-radius:10px;border:1.5px solid var(--border);background:var(--bg3);font-size:.8rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;font-family:inherit;}
+.social-btn:hover{border-color:var(--pri);color:var(--pri);}
+ 
+/* ── MAIN LAYOUT ── */
+#app{display:flex;height:100vh;overflow:hidden;display:none;}
+.sidebar{width:268px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .28s;}
+.sidebar.collapsed{width:62px;}
+.sb-hdr{padding:.95rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sb-logo{display:flex;align-items:center;gap:.55rem;}
+.sb-logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--pri),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.sb-logo-text{font-size:1.05rem;font-weight:800;background:linear-gradient(90deg,var(--pri2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.sb-toggle{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s;font-family:inherit;}
+.sb-toggle:hover{background:var(--bg3);color:var(--text);}
+.sb-section{padding:.7rem 1rem .3rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);white-space:nowrap;overflow:hidden;}
+.sb-item{display:flex;align-items:center;gap:.65rem;padding:.52rem 1rem;border-radius:10px;margin:0 .45rem .12rem;cursor:pointer;transition:all .2s;border:none;background:none;font-family:inherit;width:calc(100% - .9rem);font-size:.84rem;font-weight:500;color:var(--text2);text-align:left;}
+.sb-item:hover{background:var(--bg3);color:var(--text);}
+.sb-item.active{background:var(--pri-l);color:var(--pri2);}
+.sb-item-icon{font-size:.95rem;flex-shrink:0;width:20px;text-align:center;}
+.sb-item-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-item-badge{margin-left:auto;background:var(--pri);color:#fff;font-size:.6rem;font-weight:700;padding:.08rem .38rem;border-radius:50px;flex-shrink:0;}
+.sb-bottom{padding:.95rem;border-top:1px solid var(--border);margin-top:auto;}
+.user-chip{display:flex;align-items:center;gap:.6rem;padding:.5rem .72rem;border-radius:12px;background:var(--bg3);cursor:default;}
+.uc-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--rose));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0;}
+.uc-name{font-size:.82rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.uc-plan{font-size:.67rem;color:var(--text3);}
+.uc-logout{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:none;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.78rem;margin-left:auto;flex-shrink:0;transition:all .2s;font-family:inherit;}
+.uc-logout:hover{background:rgba(255,107,107,.12);color:var(--rose);border-color:rgba(255,107,107,.3);}
+ 
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:58px;padding:0 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-shrink:0;background:var(--bg2);}
+.tb-title{font-size:.98rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:.5rem;}
+.tb-right{display:flex;align-items:center;gap:.55rem;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;font-family:inherit;}
+.icon-btn:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-l);}
+.lang-sel{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.3rem .6rem;font-size:.77rem;font-family:inherit;color:var(--text);outline:none;cursor:pointer;}
+.lang-sel:focus{border-color:var(--pri);}
+ 
+/* ── TRENDING ── */
+.trending-bar{padding:.5rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.55rem;overflow-x:auto;flex-shrink:0;background:var(--bg2);}
+.trending-bar::-webkit-scrollbar{height:0;}
+.trend-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);white-space:nowrap;}
+.trend-tag{padding:.22rem .68rem;border-radius:50px;background:var(--bg3);border:1px solid var(--border);font-size:.72rem;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;font-family:inherit;}
+.trend-tag:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-l);}
+ 
+/* ── CHAT ── */
+.chat-wrap{flex:1;overflow-y:auto;padding:1.4rem;display:flex;flex-direction:column;gap:1rem;}
+.chat-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:2rem;text-align:center;}
+.cw-icon{font-size:3.5rem;margin-bottom:1rem;animation:pulse 3s infinite;}
+.cw-title{font-size:1.55rem;font-weight:800;margin-bottom:.45rem;background:linear-gradient(90deg,var(--pri2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cw-sub{font-size:.87rem;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:1.7rem;}
+.quick-wrap{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;}
+.quick-btn{background:var(--bg3);border:1.5px solid var(--border);border-radius:50px;padding:.48rem 1.05rem;font-size:.79rem;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;}
+.quick-btn:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-l);}
+.msg-row{display:flex;align-items:flex-start;gap:.8rem;animation:fadeUp .3s ease;}
+.msg-row.user{flex-direction:row-reverse;}
+.msg-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:#fff;flex-shrink:0;}
+.msg-av.ai-av{background:linear-gradient(135deg,var(--pri),var(--teal));box-shadow:0 0 12px rgba(108,99,255,.3);}
+.msg-av.user-av{background:linear-gradient(135deg,var(--rose),var(--gold));}
+.bubble-wrap{max-width:74%;}
+.bubble{border-radius:18px;padding:.82rem 1.05rem;font-size:.87rem;line-height:1.72;position:relative;}
+.bubble.ai{background:var(--surface);border:1px solid var(--border);border-top-left-radius:4px;color:var(--text);}
+.bubble.user{background:linear-gradient(135deg,var(--pri),var(--pri2));border-top-right-radius:4px;color:#fff;}
+.msg-time{font-size:.61rem;opacity:.5;margin-top:.28rem;display:block;}
+.msg-actions{display:flex;gap:.35rem;margin-top:.45rem;}
+.msg-act{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.2rem .58rem;font-size:.69rem;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;}
+.msg-act:hover{border-color:var(--pri);color:var(--pri);}
+.typing{display:flex;gap:.32rem;padding:.85rem 1.05rem;background:var(--surface);border:1px solid var(--border);border-radius:18px;border-top-left-radius:4px;width:fit-content;}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--pri);animation:dotBounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+ 
+/* ── NEWS CARDS (in chat) ── */
+.news-cards{display:flex;flex-direction:column;gap:.68rem;margin-top:.55rem;}
+.nc{background:var(--bg3);border:1.5px solid var(--border);border-radius:13px;padding:.92rem;transition:all .22s;cursor:pointer;position:relative;overflow:hidden;}
+.nc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--pri),var(--teal));border-radius:3px 0 0 3px;}
+.nc:hover{border-color:rgba(108,99,255,.3);transform:translateX(3px);box-shadow:0 4px 16px rgba(0,0,0,.25);}
+.nc-src{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--pri2);margin-bottom:.32rem;display:flex;align-items:center;gap:.35rem;}
+.nc-title{font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:.32rem;line-height:1.4;}
+.nc-desc{font-size:.77rem;color:var(--text2);line-height:1.6;margin-bottom:.6rem;}
+.nc-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;}
+.nc-meta{font-size:.66rem;color:var(--text3);}
+.nc-btns{display:flex;gap:.35rem;}
+.nc-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:.2rem .62rem;font-size:.69rem;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.nc-btn:hover{border-color:var(--teal);color:var(--teal);}
+.nc-btn.saved{border-color:var(--gold);color:var(--gold);background:var(--gold-l,rgba(255,215,0,.08));}
+ 
+/* ── INPUT ── */
+.input-area{padding:.95rem 1.4rem;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0;}
+.search-bar{display:flex;align-items:center;background:var(--bg3);border:1.5px solid var(--border);border-radius:16px;padding:.52rem .72rem;gap:.6rem;transition:all .25s;position:relative;}
+.search-bar:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px rgba(108,99,255,.12);}
+.search-inp{flex:1;background:none;border:none;outline:none;font-family:inherit;font-size:.9rem;color:var(--text);}
+.search-inp::placeholder{color:var(--text3);}
+.send-btn{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--teal));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;transition:all .2s;box-shadow:0 2px 10px rgba(108,99,255,.3);font-family:inherit;}
+.send-btn:hover{transform:scale(1.08);}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.mic-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg4);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.88rem;flex-shrink:0;transition:all .2s;font-family:inherit;}
+.mic-btn:hover{border-color:var(--rose);color:var(--rose);}
+.mic-btn.listening{border-color:var(--rose);color:var(--rose);animation:micPulse 1s infinite;}
+.ac-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;overflow:hidden;z-index:100;box-shadow:var(--sh2);}
+.ac-item{padding:.62rem 1rem;font-size:.83rem;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:.52rem;transition:background .15s;}
+.ac-item:hover{background:var(--bg3);color:var(--text);}
+.cat-filters{display:flex;gap:.38rem;margin-top:.6rem;flex-wrap:wrap;}
+.cat-btn{padding:.28rem .82rem;border-radius:50px;border:1.5px solid var(--border);background:none;font-size:.75rem;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;}
+.cat-btn:hover{border-color:var(--pri);color:var(--pri);}
+.cat-btn.active{background:linear-gradient(135deg,var(--pri),var(--teal));color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(108,99,255,.25);}
+.inp-hint{font-size:.7rem;color:var(--text3);text-align:center;margin-top:.45rem;}
+ 
+/* ── NEWS PAGE ── */
+.news-page{flex:1;overflow-y:auto;padding:1.4rem;}
+.page-hdr{margin-bottom:1.4rem;}
+.page-hdr h2{font-size:1.32rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;}
+.page-hdr p{font-size:.83rem;color:var(--text2);margin-top:.28rem;}
+.page-badge{font-size:.68rem;font-weight:700;background:var(--pri-l);color:var(--pri2);padding:.15rem .6rem;border-radius:50px;}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1rem;}
+.ng-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;transition:all .25s;cursor:pointer;}
+.ng-card:hover{border-color:rgba(108,99,255,.3);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.ng-placeholder{width:100%;height:155px;background:linear-gradient(135deg,var(--bg3),var(--bg4));display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.ng-body{padding:1rem;}
+.ng-cat{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.38rem;}
+.ng-cat.politics{color:#FF6B6B}.ng-cat.technology{color:#00D2FF}.ng-cat.sports{color:#00C896}.ng-cat.finance{color:#FFD700}.ng-cat.entertainment{color:#FF9F43}.ng-cat.health{color:#A78BFA}.ng-cat.general{color:var(--pri2)}
+.ng-title{font-size:.9rem;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:.38rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ng-desc{font-size:.76rem;color:var(--text2);line-height:1.6;margin-bottom:.68rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;}
+.ng-foot{display:flex;align-items:center;justify-content:space-between;}
+.ng-source{font-size:.7rem;font-weight:600;color:var(--pri2);}
+.ng-date{font-size:.67rem;color:var(--text3);}
+.ng-acts{display:flex;gap:.35rem;margin-top:.62rem;}
+.ng-btn{flex:1;padding:.36rem;border-radius:8px;border:1px solid var(--border);background:none;font-size:.72rem;font-weight:600;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;}
+.ng-btn:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-l);}
+.ng-btn.saved{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.08);}
+.skeleton{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:16px;height:310px;}
+.err-box{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.25);border-radius:12px;padding:1.2rem;color:var(--rose);font-size:.84rem;text-align:center;margin:1rem 0;}
+ 
+/* ── SAVED PAGE ── */
+.saved-page{flex:1;overflow-y:auto;padding:1.4rem;}
+.saved-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;}
+.saved-list{display:flex;flex-direction:column;gap:.82rem;}
+.sv-item{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1rem;display:flex;gap:.95rem;align-items:flex-start;transition:all .2s;}
+.sv-item:hover{border-color:rgba(108,99,255,.25);}
+.sv-icon{font-size:1.5rem;flex-shrink:0;margin-top:.08rem;}
+.sv-src{font-size:.7rem;font-weight:700;color:var(--pri2);margin-bottom:.22rem;}
+.sv-title{font-size:.87rem;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:.32rem;}
+.sv-desc{font-size:.75rem;color:var(--text2);line-height:1.6;}
+.sv-acts{display:flex;gap:.38rem;margin-top:.6rem;}
+.sv-btn{padding:.25rem .72rem;border-radius:7px;border:1px solid var(--border);background:none;font-size:.71rem;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .2s;text-decoration:none;display:inline-block;}
+.sv-btn:hover{border-color:var(--rose);color:var(--rose);}
+.sv-btn.green:hover{border-color:var(--pri);color:var(--pri);}
+ 
+/* ── TOAST ── */
+#toast-container{position:fixed;top:1.1rem;right:1.1rem;z-index:9999;display:flex;flex-direction:column;gap:.45rem;}
+.toast{padding:.72rem 1.2rem;border-radius:12px;font-size:.81rem;font-weight:600;min-width:250px;max-width:350px;display:flex;align-items:center;gap:.55rem;box-shadow:var(--sh2);animation:toastSlide .3s ease;border:1px solid var(--border2);}
+.toast.ok{background:rgba(0,200,150,.92);color:#fff;}
+.toast.err{background:rgba(255,107,107,.92);color:#fff;}
+.toast.info{background:rgba(108,99,255,.92);color:#fff;}
+.toast.warn{background:rgba(255,215,0,.92);color:#1a1a2e;}
+ 
+/* ── UTILS ── */
+.hidden{display:none!important;}
+.spin{animation:spin 1s linear infinite;display:inline-block;}
+</style>
+</head>
+<body>
+ 
+<!-- ── AUTH ── -->
+<div id="auth-page">
+  <div class="auth-orb auth-orb1"></div>
+  <div class="auth-orb auth-orb2"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📰</div>
+      <div class="auth-logo-text">NewsAI</div>
+    </div>
+    <div class="auth-title" id="auth-title">Welcome back!</div>
+    <div class="auth-sub" id="auth-sub">Sign in to your personalized AI news dashboard</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <div id="signup-name-wrap" class="inp-wrap hidden">
+      <label>Full Name</label>
+      <input id="inp-name" placeholder="Priya Sharma">
+      <div class="field-err hidden" id="err-name">Name is required</div>
+    </div>
+    <div class="inp-wrap">
+      <label>Email Address</label>
+      <input id="inp-email" type="email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doAuth()">
+      <div class="field-err hidden" id="err-email">Enter a valid email address</div>
+    </div>
+    <div class="inp-wrap">
+      <label>Password</label>
+      <input id="inp-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAuth()" oninput="checkPwStrength(this.value)">
+      <div class="pw-bar-wrap" id="pw-bars" style="display:none">
+        <div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div>
+        <div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div>
+      </div>
+      <div class="field-err hidden" id="err-pass">Minimum 6 characters required</div>
+    </div>
+    <button class="btn-auth" id="auth-btn" onclick="doAuth()">Sign In →</button>
+    <div class="auth-divider">or</div>
+    <div class="social-grid">
+      <button class="social-btn" onclick="demoLogin()">🚀 Demo Login</button>
+      <button class="social-btn" onclick="switchTab(currentTab==='login'?'signup':'login')">🔄 <span id="switch-lbl">Sign Up</span></button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sb-hdr">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">📰</div>
+        <div class="sb-logo-text" id="sb-logo-text">NewsAI</div>
+      </div>
+      <button class="sb-toggle" onclick="toggleSidebar()">‹</button>
+    </div>
+    <div class="sb-section" id="sb-nav-lbl">Navigation</div>
+    <button class="sb-item active" id="nav-chat" onclick="showPage('chat')">
+      <span class="sb-item-icon">💬</span>
+      <span class="sb-item-label">AI Chat</span>
+    </button>
+    <button class="sb-item" id="nav-news" onclick="showPage('news');loadNews()">
+      <span class="sb-item-icon">📰</span>
+      <span class="sb-item-label">Top News</span>
+    </button>
+    <button class="sb-item" id="nav-saved" onclick="showPage('saved');renderSaved()">
+      <span class="sb-item-icon">🔖</span>
+      <span class="sb-item-label">Saved Articles</span>
+      <span class="sb-item-badge hidden" id="saved-badge">0</span>
+    </button>
+    <div class="sb-section" id="sb-cat-lbl" style="margin-top:.75rem">Categories</div>
+    <button class="sb-item" onclick="setCat('Politics');showPage('news');loadNews()"><span class="sb-item-icon">🏛️</span><span class="sb-item-label">Politics</span></button>
+    <button class="sb-item" onclick="setCat('Technology');showPage('news');loadNews()"><span class="sb-item-icon">💻</span><span class="sb-item-label">Technology</span></button>
+    <button class="sb-item" onclick="setCat('Sports');showPage('news');loadNews()"><span class="sb-item-icon">⚽</span><span class="sb-item-label">Sports</span></button>
+    <button class="sb-item" onclick="setCat('Finance');showPage('news');loadNews()"><span class="sb-item-icon">💰</span><span class="sb-item-label">Finance</span></button>
+    <button class="sb-item" onclick="setCat('Entertainment');showPage('news');loadNews()"><span class="sb-item-icon">🎬</span><span class="sb-item-label">Entertainment</span></button>
+    <div class="sb-bottom">
+      <div class="user-chip">
+        <div class="uc-av" id="uc-av">U</div>
+        <div style="flex:1;min-width:0">
+          <div class="uc-name" id="uc-name">User</div>
+          <div class="uc-plan">Free Plan</div>
+        </div>
+        <button class="uc-logout" onclick="doLogout()" title="Logout">🚪</button>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title" id="tb-title">💬 AI Chat</div>
+      <div class="tb-right">
+        <select class="lang-sel" id="lang-sel" onchange="changeLang(this.value)">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="te">తెలుగు</option>
+          <option value="ta">தமிழ்</option>
+          <option value="bn">বাংলা</option>
+          <option value="ml">മലയാളം</option>
+        </select>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme" id="theme-btn">☀️</button>
+        <button class="icon-btn" onclick="clearChat()" title="Clear chat">🗑️</button>
+      </div>
+    </div>
+ 
+    <div class="trending-bar" id="trending-bar">
+      <span class="trend-lbl">🔥 Trending:</span>
+    </div>
+ 
+    <!-- CHAT PAGE -->
+    <div id="page-chat" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="chat-wrap" id="chat-wrap">
+        <div class="chat-welcome" id="chat-welcome">
+          <div class="cw-icon">🤖</div>
+          <div class="cw-title" id="cw-title">Welcome to NewsAI</div>
+          <div class="cw-sub" id="cw-sub">Your AI-powered news assistant. Ask me anything about current events, search for news, or explore by category.</div>
+          <div class="quick-wrap" id="quick-wrap"></div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="search-bar" id="search-bar">
+          <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Voice input">🎙️</button>
+          <input class="search-inp" id="chat-inp" placeholder="Ask me about news..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}" oninput="handleInputChange(this.value)">
+          <button class="send-btn" id="send-btn" onclick="sendMsg()">↑</button>
+          <div class="ac-drop hidden" id="ac-drop"></div>
+        </div>
+        <div class="cat-filters" id="cat-filters"></div>
+        <div class="inp-hint">⚡ Gemini AI + Real-time NewsAPI • 🌐 Multilingual • 🎙️ Voice enabled</div>
+      </div>
+    </div>
+ 
+    <!-- NEWS PAGE -->
+    <div id="page-news" class="hidden" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="news-page">
+        <div class="page-hdr">
+          <h2>📰 Top News <span class="page-badge" id="news-cat-badge">All</span></h2>
+          <p id="news-count-lbl">Loading news...</p>
+        </div>
+        <div class="cat-filters" id="news-cat-filters" style="margin-bottom:1.2rem;"></div>
+        <div id="news-grid-wrap"></div>
+      </div>
+    </div>
+ 
+    <!-- SAVED PAGE -->
+    <div id="page-saved" class="hidden" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="saved-page">
+        <div class="page-hdr">
+          <h2>🔖 Saved Articles</h2>
+          <p id="saved-count-lbl">0 articles saved</p>
+        </div>
+        <div id="saved-list-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<div id="toast-container"></div>
+ 
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+const NEWS_KEY = "f2248cbac3e65cedb7f6fa040912b43b";
+const GEMINI_KEY = "AIzaSyAW2SVV5rylG40Q57Q6YJXp6xmAC_QiDFc";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
+const NEWS_BASE = "https://newsapi.org/v2";
+ 
+const CATS = ["All","Politics","Technology","Sports","Finance","Entertainment","Health"];
+const CAT_ICONS = {All:"🌐",Politics:"🏛️",Technology:"💻",Sports:"⚽",Finance:"💰",Entertainment:"🎬",Health:"🏥"};
+const CAT_Q = {All:"India",Politics:"India politics government",Technology:"India technology AI",Sports:"India cricket sports",Finance:"India economy finance",Entertainment:"Bollywood entertainment",Health:"India health medical"};
+const TRENDS = ["Modi","ISRO","IPL 2025","Budget 2025","India AI","Startup India","Cricket","Tech Layoffs","Monsoon 2025","Sensex"];
+ 
+const LANGS = {en:"English",hi:"हिन्दी",te:"తెలుగు",ta:"தமிழ்",bn:"বাংলা",ml:"മലയാളം"};
+const T = {
+  en:{welcome:"Welcome to NewsAI",sub:"Your AI-powered news assistant. Ask me anything about current events, search for news, or explore by category.",placeholder:"Ask me about news...",chat:"AI Chat",news:"Top News",saved:"Saved Articles",no_saved:"No saved articles yet",no_saved_sub:"Save articles to read later",save:"Save",read:"Read More",share:"Share",summarize:"Summarize"},
+  hi:{welcome:"NewsAI में स्वागत",sub:"आपका AI समाचार सहायक। कुछ भी पूछें।",placeholder:"समाचार पूछें...",chat:"AI चैट",news:"मुख्य समाचार",saved:"सहेजे गए",no_saved:"कोई सहेजा लेख नहीं",no_saved_sub:"बाद में पढ़ने के लिए सहेजें",save:"सहेजें",read:"पढ़ें",share:"शेयर",summarize:"सारांश"},
+  te:{welcome:"NewsAI కి స్వాగతం",sub:"మీ AI వార్తల సహాయకుడు.",placeholder:"వార్తలు అడగండి...",chat:"AI చాట్",news:"ముఖ్య వార్తలు",saved:"సేవ్ చేసినవి",no_saved:"సేవ్ చేసిన వ్యాసాలు లేవు",no_saved_sub:"తర్వాత చదవడానికి సేవ్ చేయండి",save:"సేవ్",read:"చదవండి",share:"షేర్",summarize:"సారాంశం"},
+  ta:{welcome:"NewsAI வரவேற்கிறோம்",sub:"உங்கள் AI செய்தி உதவியாளர்.",placeholder:"செய்திகள் கேளுங்கள்...",chat:"AI அரட்டை",news:"முக்கிய செய்திகள்",saved:"சேமித்தவை",no_saved:"சேமித்த கட்டுரைகள் இல்லை",no_saved_sub:"பிறகு படிக்க சேமிக்கவும்",save:"சேமி",read:"படிக்க",share:"பகிர்",summarize:"சுருக்கம்"},
+  bn:{welcome:"NewsAI তে স্বাগতম",sub:"আপনার AI সংবাদ সহকারী।",placeholder:"সংবাদ জিজ্ঞেস করুন...",chat:"AI চ্যাট",news:"শীর্ষ সংবাদ",saved:"সংরক্ষিত",no_saved:"সংরক্ষিত নিবন্ধ নেই",no_saved_sub:"পরে পড়তে সংরক্ষণ করুন",save:"সংরক্ষণ",read:"পড়ুন",share:"শেয়ার",summarize:"সারসংক্ষেপ"},
+  ml:{welcome:"NewsAI-ലേക്ക് സ്വാഗതം",sub:"നിങ്ങളുടെ AI വാർത്ത സഹായി.",placeholder:"വാർത്തകൾ ചോദിക്കൂ...",chat:"AI ചാറ്റ്",news:"പ്രധാന വാർത്തകൾ",saved:"സൂക്ഷിച്ചവ",no_saved:"സൂക്ഷിച്ച ലേഖനങ്ങൾ ഇല്ല",no_saved_sub:"പിന്നീട് വായിക്കാൻ സൂക്ഷിക്കൂ",save:"സൂക്ഷിക്കുക",read:"വായിക്കുക",share:"പങ്കിടുക",summarize:"സംഗ്രഹം"}
+};
+const QUICK = {
+  en:["What's happening in India today?","Latest technology news","India economy update","Top 5 headlines today","Cricket news India"],
+  hi:["आज भारत में क्या हो रहा है?","नवीनतम प्रौद्योगिकी","भारत अर्थव्यवस्था","क्रिकेट समाचार","शीर्ष समाचार"],
+  te:["భారతదేశంలో ఏమి జరుగుతుందో?","తాజా సాంకేతిక వార్తలు","క్రికెట్ వార్తలు","భారత ఆర్థికవ్యవస్థ","ముఖ్య వార్తలు"],
+  ta:["இன்று இந்தியாவில் என்ன?","சமீபத்திய தொழில்நுட்பம்","கிரிக்கெட் செய்திகள்","முக்கிய செய்திகள்","பொருளாதாரம்"],
+  bn:["আজ ভারতে কী হচ্ছে?","সর্বশেষ প্রযুক্তি","ক্রিকেট খবর","শীর্ষ খবর","ভারতীয় অর্থনীতি"],
+  ml:["ഇന്ന് ഇന്ത്യയിൽ?","ഏറ്റവും പുതിയ സാങ്കേതിക","ക്രിക്കറ്റ് വാർത്തകൾ","പ്രധാന വാർത്തകൾ","ഇന്ത്യൻ സമ്പദ്‌വ്യവസ്ഥ"]
+};
+ 
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentUser = null;
+let currentLang = "en";
+let currentTheme = "dark";
+let currentCat = "All";
+let currentTab = "login";
+let savedArticles = [];
+let chatMsgs = [];
+let geminiHistory = [];
+let aiLoading = false;
+let sidebarCollapsed = false;
+let recognitionActive = false;
+let recognitionRef = null;
+let newsCache = {};
+let toastId = 0;
+ 
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, type="info") {
+  const id = ++toastId;
+  const icons = {ok:"✅",err:"❌",info:"ℹ️",warn:"⚠️"};
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||"ℹ️"}</span><span>${msg}</span>`;
+  el.id = "toast-"+id;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(()=>{ const e=document.getElementById("toast-"+id); if(e)e.remove(); }, 30000);
+}
+ 
+// ── AUTH ──────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  const isLogin = tab === "login";
+  document.querySelectorAll(".auth-tab").forEach((b,i)=>b.classList.toggle("active",i===(isLogin?0:1)));
+  document.getElementById("auth-title").textContent = isLogin ? "Welcome back!" : "Create account";
+  document.getElementById("auth-sub").textContent = isLogin ? "Sign in to your personalized AI news dashboard" : "Your AI-powered multilingual news experience";
+  document.getElementById("auth-btn").textContent = isLogin ? "Sign In →" : "Create Account →";
+  document.getElementById("signup-name-wrap").classList.toggle("hidden", isLogin);
+  document.getElementById("switch-lbl").textContent = isLogin ? "Sign Up" : "Sign In";
+  document.getElementById("pw-bars").style.display = isLogin ? "none" : "flex";
+  clearErrors();
+}
+ 
+function clearErrors() {
+  ["err-name","err-email","err-pass"].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.classList.add("hidden");
+  });
+  ["inp-name","inp-email","inp-pass"].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.classList.remove("err");
+  });
+}
+ 
+function checkPwStrength(pw) {
+  const bars = document.querySelectorAll(".pw-bar");
+  const strength = [pw.length>=8, /[A-Z]/.test(pw), /[0-9]/.test(pw), /[^a-zA-Z0-9]/.test(pw)];
+  const count = strength.filter(Boolean).length;
+  bars.forEach((b,i)=>{
+    b.className = "pw-bar";
+    if(i < count) b.classList.add(count<=1?"weak":count<=2?"medium":"strong");
+  });
+}
+ 
+function doAuth() {
+  clearErrors();
+  const email = document.getElementById("inp-email").value.trim();
+  const pass = document.getElementById("inp-pass").value;
+  const name = document.getElementById("inp-name")?.value.trim();
+  const btn = document.getElementById("auth-btn");
+  let valid = true;
+ 
+  if(currentTab==="signup" && !name) {
+    document.getElementById("err-name").classList.remove("hidden");
+    document.getElementById("inp-name").classList.add("err");
+    valid = false;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    document.getElementById("err-email").classList.remove("hidden");
+    document.getElementById("inp-email").classList.add("err");
+    valid = false;
+  }
+  if(pass.length < 6) {
+    document.getElementById("err-pass").classList.remove("hidden");
+    document.getElementById("inp-pass").classList.add("err");
+    valid = false;
+  }
+  if(!valid) return;
+ 
+  btn.disabled = true;
+  btn.textContent = "⏳ Please wait...";
+  setTimeout(()=>{
+    const users = JSON.parse(localStorage.getItem("na_users")||"[]");
+    if(currentTab === "login") {
+      const u = users.find(u=>u.email===email && u.pass===pass);
+      if(!u) {
+        document.getElementById("err-pass").textContent = "Incorrect email or password";
+        document.getElementById("err-pass").classList.remove("hidden");
+        btn.disabled = false; btn.textContent = "Sign In →"; return;
+      }
+      loginUser(u);
+    } else {
+      if(users.find(u=>u.email===email)) {
+        document.getElementById("err-email").textContent = "Email already registered";
+        document.getElementById("err-email").classList.remove("hidden");
+        btn.disabled = false; btn.textContent = "Create Account →"; return;
+      }
+      const u = {id:Date.now(),name:name||email.split("@")[0],email,pass,lang:"en",theme:"dark",savedArticles:[],created:new Date().toISOString()};
+      users.push(u);
+      localStorage.setItem("na_users", JSON.stringify(users));
+      loginUser(u);
+    }
+  }, 700);
+}
+ 
+function demoLogin() {
+  const u = {id:999,name:"Demo User",email:"demo@newsai.com",pass:"",lang:"en",theme:"dark",savedArticles:[]};
+  loginUser(u);
+}
+ 
+function loginUser(u) {
+  currentUser = u;
+  currentLang = u.lang || "en";
+  currentTheme = u.theme || "dark";
+  savedArticles = u.savedArticles || [];
+  localStorage.setItem("na_user", JSON.stringify(u));
+  document.body.setAttribute("data-theme", currentTheme);
+  document.getElementById("auth-page").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  document.getElementById("uc-av").textContent = u.name[0].toUpperCase();
+  document.getElementById("uc-name").textContent = u.name;
+  document.getElementById("lang-sel").value = currentLang;
+  document.getElementById("theme-btn").textContent = currentTheme==="dark"?"☀️":"🌙";
+  initUI();
+  toast("Welcome back, " + u.name + "! 🎉", "ok");
+}
+ 
+function doLogout() {
+  localStorage.removeItem("na_user");
+  currentUser = null; chatMsgs = []; geminiHistory = [];
+  document.getElementById("app").style.display = "none";
+  document.getElementById("auth-page").style.display = "flex";
+  document.getElementById("auth-btn").disabled = false;
+  document.getElementById("auth-btn").textContent = "Sign In →";
+  toast("Logged out successfully", "info");
+}
+ 
+// ── UI INIT ──────────────────────────────────────────────────────────────────
+function initUI() {
+  const t = T[currentLang]||T.en;
+  // Trending
+  const tb = document.getElementById("trending-bar");
+  tb.innerHTML = '<span class="trend-lbl">🔥 Trending:</span>';
+  TRENDS.forEach(topic=>{
+    const s = document.createElement("span");
+    s.className = "trend-tag"; s.textContent = topic;
+    s.onclick = ()=>sendMsg("Latest news about "+topic);
+    tb.appendChild(s);
+  });
+  // Quick prompts
+  const qw = document.getElementById("quick-wrap");
+  qw.innerHTML = "";
+  const prompts = QUICK[currentLang]||QUICK.en;
+  prompts.forEach(p=>{
+    const b = document.createElement("button");
+    b.className = "quick-btn"; b.textContent = p;
+    b.onclick = ()=>sendMsg(p);
+    qw.appendChild(b);
+  });
+  // Category filters (chat)
+  const cf = document.getElementById("cat-filters");
+  cf.innerHTML = "";
+  CATS.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "cat-btn"+(c===currentCat?" active":"");
+    b.innerHTML = (CAT_ICONS[c]||"📄")+" "+c;
+    b.onclick = ()=>{ setCat(c); cf.querySelectorAll(".cat-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); };
+    cf.appendChild(b);
+  });
+  // Category filters (news page)
+  const ncf = document.getElementById("news-cat-filters");
+  ncf.innerHTML = "";
+  CATS.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "cat-btn"+(c===currentCat?" active":"");
+    b.innerHTML = (CAT_ICONS[c]||"📄")+" "+c;
+    b.onclick = ()=>{ setCat(c); loadNews(); ncf.querySelectorAll(".cat-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); };
+    ncf.appendChild(b);
+  });
+  // Welcome text
+  document.getElementById("cw-title").textContent = t.welcome;
+  document.getElementById("cw-sub").textContent = t.sub;
+  document.getElementById("chat-inp").placeholder = t.placeholder;
+  updateSavedBadge();
+}
+ 
+function setCat(c) { currentCat = c; }
+ 
+function updateSavedBadge() {
+  const badge = document.getElementById("saved-badge");
+  if(savedArticles.length > 0) {
+    badge.textContent = savedArticles.length;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+ 
+// ── SIDEBAR ──────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  sidebarCollapsed = !sidebarCollapsed;
+  const sb = document.getElementById("sidebar");
+  sb.classList.toggle("collapsed", sidebarCollapsed);
+  sb.querySelector(".sb-toggle").textContent = sidebarCollapsed ? "›" : "‹";
+  ["sb-logo-text","sb-nav-lbl","sb-cat-lbl"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display = sidebarCollapsed?"none":"";
+  });
+  sb.querySelectorAll(".sb-item-label,.sb-item-badge").forEach(el=>el.style.display=sidebarCollapsed?"none":"");
+}
+ 
+// ── PAGE NAV ──────────────────────────────────────────────────────────────────
+function showPage(pg) {
+  ["chat","news","saved"].forEach(p=>{
+    document.getElementById("page-"+p).classList.toggle("hidden", p!==pg);
+    document.getElementById("nav-"+p)?.classList.toggle("active", p===pg);
+  });
+  const t = T[currentLang]||T.en;
+  const icons = {chat:"💬",news:"📰",saved:"🔖"};
+  const labels = {chat:t.chat,news:t.news,saved:t.saved};
+  document.getElementById("tb-title").textContent = (icons[pg]||"")+" "+(labels[pg]||pg);
+  document.getElementById("trending-bar").classList.toggle("hidden", pg!=="chat");
+}
+ 
+// ── THEME / LANG ──────────────────────────────────────────────────────────────
+function toggleTheme() {
+  currentTheme = currentTheme==="dark"?"light":"dark";
+  localStorage.setItem("na_theme", currentTheme);
+  document.body.setAttribute("data-theme", currentTheme);
+  document.getElementById("theme-btn").textContent = currentTheme==="dark"?"☀️":"🌙";
+  if(currentUser) {
+    currentUser.theme = currentTheme;
+    localStorage.setItem("na_user", JSON.stringify(currentUser));
+  }
+}
+ 
+function changeLang(l) {
+  currentLang = l;
+  localStorage.setItem("na_lang", l);
+  if(currentUser) { currentUser.lang = l; localStorage.setItem("na_user", JSON.stringify(currentUser)); }
+  initUI();
+  toast("Language: "+LANGS[l], "info");
+}
+ 
+// ── AUTOCOMPLETE ──────────────────────────────────────────────────────────────
+function handleInputChange(v) {
+  const drop = document.getElementById("ac-drop");
+  if(!v.trim()) { drop.classList.add("hidden"); return; }
+  const suggestions = ["India "+v, "Latest "+v+" news", v+" update today", "Top "+v+" stories"].slice(0,4);
+  drop.innerHTML = suggestions.map(s=>`<div class="ac-item" onclick="selectAC('${s.replace(/'/g,"\'")}')"><span style="color:var(--pri2);font-size:.8rem">🔍</span>${s}</div>`).join("");
+  drop.classList.remove("hidden");
+}
+function selectAC(s) {
+  document.getElementById("chat-inp").value = s;
+  document.getElementById("ac-drop").classList.add("hidden");
+  document.getElementById("chat-inp").focus();
+}
+ 
+// ── CLEAR CHAT ──────────────────────────────────────────────────────────────────
+function clearChat() {
+  chatMsgs = []; geminiHistory = [];
+  const wrap = document.getElementById("chat-wrap");
+  wrap.innerHTML = "";
+  const welcome = document.createElement("div");
+  welcome.className = "chat-welcome"; welcome.id = "chat-welcome";
+  const t = T[currentLang]||T.en;
+  const prompts = QUICK[currentLang]||QUICK.en;
+  welcome.innerHTML = `<div class="cw-icon">🤖</div><div class="cw-title">${t.welcome}</div><div class="cw-sub">${t.sub}</div><div class="quick-wrap">${prompts.map(p=>`<button class="quick-btn" onclick="sendMsg('${p.replace(/'/g,"\'")}')">  ${p}</button>`).join("")}</div>`;
+  wrap.appendChild(welcome);
+  toast("Chat cleared", "info");
+}
+ 
+// ── SEND MESSAGE ──────────────────────────────────────────────────────────────
+async function sendMsg(text) {
+  const inp = document.getElementById("chat-inp");
+  const msg = text || inp.value.trim();
+  if(!msg || aiLoading) return;
+  inp.value = "";
+  document.getElementById("ac-drop").classList.add("hidden");
+  // Remove welcome
+  const welcome = document.getElementById("chat-welcome");
+  if(welcome) welcome.remove();
+ 
+  appendMsg("user", msg);
+  aiLoading = true;
+  document.getElementById("send-btn").disabled = true;
+ 
+  const typingId = "typing-"+Date.now();
+  const wrap = document.getElementById("chat-wrap");
+  const typingRow = document.createElement("div");
+  typingRow.className = "msg-row"; typingRow.id = typingId;
+  typingRow.innerHTML = `<div class="msg-av ai-av">🤖</div><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  wrap.appendChild(typingRow);
+  wrap.scrollTop = wrap.scrollHeight;
+ 
+  // Fetch news context
+  let newsCtx = ""; let newsCards = [];
+  try {
+    const q = encodeURIComponent(msg.replace(/[^\w\s]/g,"").slice(0,50));
+    const url = `${NEWS_BASE}/everything?q=${q}&language=en&sortBy=relevancy&pageSize=5&apiKey=${NEWS_KEY}`;
+    const r = await fetch(url);
+    const d = await r.json();
+    if(d.articles) {
+      newsCards = d.articles.filter(a=>a.title&&a.title!=="[Removed]").slice(0,4).map(a=>({...a,category:"general"}));
+      if(newsCards.length) newsCtx = "\n\nRecent news:\n"+newsCards.map((a,i)=>`${i+1}. ${a.title} — ${a.description||""} (${a.source?.name||""})`).join("\n");
+    }
+  } catch(e) {
+    // Fallback to demo news data when NewsAPI fails
+    const demoData = {
+      "All": {
+        en: [
+          {
+            title: "📰 Demo: India Tech Summit 2025 Announced",
+            description: "Annual technology summit to showcase AI innovations and digital transformation initiatives across India.",
+            source: {name: "Demo Tech News"},
+            category: "all"
+          },
+          {
+            title: "🏏️ Demo: Cricket World Cup Schedule Released",
+            description: "ICC announces complete schedule for Cricket World Cup 2025 with India playing opening match.",
+            source: {name: "Demo Sports Daily"},
+            category: "all"
+          },
+          {
+            title: "💰 Demo: Stock Market Hits Record High",
+            description: "Sensex crosses 85,000 mark driven by strong foreign investment and positive economic indicators.",
+            source: {name: "Demo Financial Times"},
+            category: "all"
+          }
+        ],
+        hi: [
+          {
+            title: "📰 डेमो: भारत 2025 तकनी शिखर की घोषणा",
+            description: "भारत में एआई नवाचार और डिजिटल रूपांतरण पहल को प्रदर्शित करने के लिए वार्षिक तकनी शिखर का आयोजन।",
+            source: {name: "डेमो टेक न्यूज"},
+            category: "all"
+          },
+          {
+            title: "🏏️ डेमो: क्रिकेट विश्व कप शेड्यूल की घोषणा",
+            description: "आईसीसी ने क्रिकेट विश्व कप 2025 के लिए पूर्ण कार्यक्रम की घोषणा की, जिसमें भारत पारंपरागत विरोधी खेलेगा।",
+            source: {name: "डेमो खेल डेली"},
+            category: "all"
+          }
+        ],
+        te: [
+          {
+            title: "� డెమో: భారత్ 2025 టెక్ సమిట్ ప్రకట్ ప్రకట్",
+            description: "భారతదేశంలో AI నవాచారల మరి డిజిటల్ ట్రాన్స్మేషన్ పైర చూపడడందం.",
+            source: {name: "డెమో టెక్ న్యూజ్"},
+            category: "all"
+          }
+        ]
+      },
+      "Sports": {
+        en: [
+          {
+            title: "⚽ Demo: India Wins Cricket Series 2-1",
+            description: "Team India clinches thrilling victory against Australia in final match at Mumbai stadium.",
+            source: {name: "Demo Sports Daily"},
+            category: "sports"
+          },
+          {
+            title: "� Demo: Indian Athletes Win 3 Medals at Asian Games",
+            description: "Track and field team brings home gold, silver, and bronze medals in record-breaking performance.",
+            source: {name: "Demo Sports Weekly"},
+            category: "sports"
+          }
+        ],
+        hi: [
+          {
+            title: "⚽ डेमो: भारत ने क्रिकेट सीरीज 2-1 से जीता",
+            description: "टीम इंडिया ने मुंबई स्टेडियम में ऑस्ट्रेलिया के खिलाफ रोमांचक जीत हासिल कर ली।",
+            source: {name: "डेमो खेल डेली"},
+            category: "sports"
+          }
+        ],
+        te: [
+          {
+            title: "⚽ డెమో: భారత్ క్రికెట్ సీరీజ్ 2-1 తో గెలుగు",
+            description: "భారత జటమ్ ముంబై స్టేడియంలో ఆస్ట్రేలియా ఖలాడలి విజయిం గెలుగు.",
+            source: {name: "డెమో ఖేల డేలీ"},
+            category: "sports"
+          }
+        ]
+      }
+    };
+    
+    // Get content for current language, fallback to English
+    const langContent = demoData[currentCat] || {};
+    const articles = langContent[currentLang] || langContent["en"] || [];
+    newsCards = articles;
+    if(newsCards.length) newsCtx = "\n\nRecent news:\n"+newsCards.map((a,i)=>`${i+1}. ${a.title} — ${a.description||""} (${a.source?.name||""})`).join("\n");
+  }
+ 
+  const aiReply = await callGemini(msg, newsCtx);
+ 
+  const typing = document.getElementById(typingId);
+  if(typing) typing.remove();
+ 
+  appendMsg("ai", aiReply, newsCards);
+  aiLoading = false;
+  document.getElementById("send-btn").disabled = false;
+}
+ 
+// ── GEMINI AI ──────────────────────────────────────────────────────────────────
+async function callGemini(userMsg, newsCtx="") {
+  const langName = LANGS[currentLang]||"English";
+  const sysPrompt = `You are NewsAI, an advanced conversational AI assistant like ChatGPT. You are helpful, harmless, and honest. Always respond in ${langName}. Be natural, conversational, and engaging. Use emojis occasionally to be friendly. Provide comprehensive, well-structured responses. When given news context, incorporate it naturally into your response. Avoid being overly formal - be friendly and approachable. Today: ${new Date().toLocaleDateString()}. Format responses with clear paragraphs and bullet points when appropriate.`;
+ 
+  geminiHistory.push({role:"user", parts:[{text:userMsg+newsCtx}]});
+ 
+  try {
+    const res = await fetch(GEMINI_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        system_instruction:{parts:[{text:sysPrompt}]},
+        contents: geminiHistory.slice(-12),
+        generationConfig:{temperature:0.7,maxOutputTokens:600}
+      })
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "I couldn't generate a response. Please try again.";
+    geminiHistory.push({role:"model", parts:[{text:reply}]});
+    return reply;
+  } catch(e) {
+    const t2 = userMsg.toLowerCase();
+    let fallback = "I encountered an issue connecting to the AI. Here are relevant news articles I found for your query.";
+    if(currentLang==="hi") fallback = "AI से जुड़ने में समस्या हुई। नीचे संबंधित समाचार देखें।";
+    if(currentLang==="te") fallback = "AI కనెక్ట్ అవడంలో సమస్య. దిగువ వార్తలు చూడండి.";
+    return fallback;
+  }
+}
+ 
+// ── APPEND MESSAGE ──────────────────────────────────────────────────────────────
+function appendMsg(role, text, newsCards=[]) {
+  const wrap = document.getElementById("chat-wrap");
+  const row = document.createElement("div");
+  row.className = `msg-row ${role}`;
+  const t = T[currentLang]||T.en;
+  const time = new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+ 
+  let cardsHtml = "";
+  if(newsCards.length) {
+    cardsHtml = `<div class="news-cards">` + newsCards.map((a,i)=>{
+      const isSaved = savedArticles.some(s=>s.url===a.url);
+      const src = a.source?.name||"Source";
+      const date = a.publishedAt?new Date(a.publishedAt).toLocaleDateString():"";
+      return `<div class="nc">
+        <div class="nc-src">${src} • ${date}</div>
+        <div class="nc-title">${escHtml(a.title)}</div>
+        ${a.description?`<div class="nc-desc">${escHtml(a.description)}</div>`:""}
+        <div class="nc-foot">
+          <span class="nc-meta">🌐 ${(a.url||"").split("/")[2]?.replace("www.","")||""}</span>
+          <div class="nc-btns">
+            <button class="nc-btn" onclick="summarizeArticle(${JSON.stringify({title:a.title,description:a.description||""}).replace(/"/g,"&quot;")})">✨ ${t.summarize}</button>
+            <button class="nc-btn${isSaved?" saved":""}" id="save-btn-${i}-${Date.now()}" onclick="toggleSave(this,${JSON.stringify(a).replace(/"/g,"&quot;")})">
+              ${isSaved?"⭐ Saved":"🔖 "+t.save}
+            </button>
+            ${a.url?`<a class="nc-btn" href="${a.url}" target="_blank" rel="noopener">${t.read} →</a>`:""}
+          </div>
+        </div>
+      </div>`;
+    }).join("") + `</div>`;
+  }
+ 
+  if(role==="ai") {
+    row.innerHTML = `<div class="msg-av ai-av">🤖</div>
+      <div class="bubble-wrap">
+        <div class="bubble ai"><div style="white-space:pre-wrap">${escHtml(text)}</div>${cardsHtml}<span class="msg-time">${time}</span></div>
+        <div class="msg-actions">
+          <button class="msg-act" onclick="copyText(this,'${escHtml(text).replace(/'/g,"\'")}')">📋 Copy</button>
+          <button class="msg-act" onclick="shareText('${escHtml(text).replace(/'/g,"\'")}')">🔗 Share</button>
+        </div>
+      </div>`;
+  } else {
+    row.innerHTML = `<div class="bubble-wrap">
+        <div class="bubble user"><div>${escHtml(text)}</div><span class="msg-time">${time}</span></div>
+      </div>
+      <div class="msg-av user-av">${(currentUser?.name||"U")[0].toUpperCase()}</div>`;
+  }
+ 
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+ 
+function escHtml(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+ 
+async function summarizeArticle(articleData) {
+  if(typeof articleData==="string") articleData=JSON.parse(articleData.replace(/&quot;/g,'"'));
+  const prompt = `Summarize this news in 4 bullet points: "${articleData.title}". ${articleData.description||""}`;
+  const welcome = document.getElementById("chat-welcome");
+  if(welcome) welcome.remove();
+  showPage("chat");
+  appendMsg("user", `✨ Summarize: "${articleData.title}"`);
+  aiLoading = true;
+  document.getElementById("send-btn").disabled = true;
+ 
+  const wrap = document.getElementById("chat-wrap");
+  const typingRow = document.createElement("div");
+  typingRow.className = "msg-row";
+  typingRow.innerHTML = `<div class="msg-av ai-av">🤖</div><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  wrap.appendChild(typingRow);
+  wrap.scrollTop = wrap.scrollHeight;
+ 
+  const reply = await callGemini(prompt);
+  typingRow.remove();
+  appendMsg("ai", reply);
+  aiLoading = false;
+  document.getElementById("send-btn").disabled = false;
+}
+ 
+function copyText(btn, text) {
+  navigator.clipboard?.writeText(text).then(()=>toast("Copied to clipboard!","ok")).catch(()=>toast("Copy failed","err"));
+}
+function shareText(text) {
+  if(navigator.share) navigator.share({text});
+  else { navigator.clipboard?.writeText(text); toast("Copied!","ok"); }
+}
+ 
+// ── SAVE ARTICLE ──────────────────────────────────────────────────────────────
+function toggleSave(btn, articleData) {
+  if(typeof articleData==="string") articleData=JSON.parse(articleData.replace(/&quot;/g,'"'));
+  const t = T[currentLang]||T.en;
+  const isSaved = savedArticles.some(a=>a.url===articleData.url);
+  if(isSaved) {
+    savedArticles = savedArticles.filter(a=>a.url!==articleData.url);
+    if(btn) { btn.className="nc-btn save"; btn.textContent="🔖 "+t.save; }
+    toast("Article removed","info");
+  } else {
+    savedArticles = [...savedArticles, {...articleData,savedAt:new Date().toISOString()}];
+    if(btn) { btn.className="nc-btn save saved"; btn.textContent="⭐ Saved"; }
+    toast("Article saved! ⭐","ok");
+  }
+  if(currentUser) {
+    currentUser.savedArticles = savedArticles;
+    localStorage.setItem("na_user", JSON.stringify(currentUser));
+    const users=JSON.parse(localStorage.getItem("na_users")||"[]");
+    const idx=users.findIndex(u=>u.id===currentUser.id);
+    if(idx>=0){users[idx]=currentUser;localStorage.setItem("na_users",JSON.stringify(users));}
+  }
+  updateSavedBadge();
+}
+ 
+// ── NEWS PAGE ──────────────────────────────────────────────────────────────────
+async function loadNews() {
+  const t = T[currentLang]||T.en;
+  document.getElementById("news-cat-badge").textContent = currentCat;
+  document.getElementById("news-count-lbl").textContent = "Loading news...";
+  const wrap = document.getElementById("news-grid-wrap");
+  wrap.innerHTML = `<div class="news-grid">${[1,2,3,4,5,6].map(()=>'<div class="skeleton"></div>').join("")}</div>`;
+ 
+  const cacheKey = currentCat;
+  if(newsCache[cacheKey] && Date.now()-newsCache[cacheKey].ts < 300000) {
+    renderNewsGrid(newsCache[cacheKey].articles); return;
+  }
+ 
+  try {
+    const q = CAT_Q[currentCat]||"India";
+    const url = currentCat==="All"
+      ? `${NEWS_BASE}/top-headlines?country=in&pageSize=20&apiKey=${NEWS_KEY}`
+      : `${NEWS_BASE}/everything?q=${encodeURIComponent(q)}&language=en&sortBy=publishedAt&pageSize=20&apiKey=${NEWS_KEY}`;
+    const r = await fetch(url);
+    const d = await r.json();
+    if(d.status==="error") throw new Error(d.message);
+    const articles = (d.articles||[]).filter(a=>a.title&&a.title!=="[Removed]").map(a=>({...a,category:currentCat.toLowerCase()}));
+    newsCache[cacheKey] = {articles, ts:Date.now()};
+    renderNewsGrid(articles);
+  } catch(e) {
+    // Fallback to multilingual demo news data when NewsAPI fails
+    const demoData = {
+      "All": {
+        en: [
+          {
+            title: "📰 Demo: India Tech Summit 2025 Announced",
+            description: "Annual technology summit to showcase AI innovations and digital transformation initiatives across India.",
+            url: "https://example.com/tech-summit-2025",
+            source: {name: "Demo Tech News"},
+            publishedAt: new Date().toISOString(),
+            category: "all"
+          },
+          {
+            title: "🏏️ Demo: Cricket World Cup Schedule Released",
+            description: "ICC announces complete schedule for Cricket World Cup 2025 with India playing opening match.",
+            url: "https://example.com/cricket-world-cup",
+            source: {name: "Demo Sports Daily"},
+            publishedAt: new Date().toISOString(),
+            category: "all"
+          },
+          {
+            title: "💰 Demo: Stock Market Hits Record High",
+            description: "Sensex crosses 85,000 mark driven by strong foreign investment and positive economic indicators.",
+            url: "https://example.com/sensex-record",
+            source: {name: "Demo Financial Times"},
+            publishedAt: new Date().toISOString(),
+            category: "all"
+          }
+        ],
+        hi: [
+          {
+            title: "📰 डेमो: भारत 2025 तकनी शिखर की घोषणा",
+            description: "भारत में एआई नवाचार और डिजिटल रूपांतरण पहल को प्रदर्शित करने के लिए वार्षिक तकनी शिखर का आयोजन।",
+            url: "https://example.com/tech-summit-2025",
+            source: {name: "डेमो टेक न्यूज"},
+            publishedAt: new Date().toISOString(),
+            category: "all"
+          }
+        ],
+        te: [
+          {
+            title: "📰 డెమో: భారత్ 2025 టెక్ సమిట్ ప్రకట్ ప్రకట్",
+            description: "భారతదేశంలో AI నవాచారల మరి డిజిటల్ ట్రాన్స్మేషన్ పైర చూపడడందం.",
+            url: "https://example.com/tech-summit-2025",
+            source: {name: "డెమో టెక్ న్యూజ్"},
+            publishedAt: new Date().toISOString(),
+            category: "all"
+          }
+        ]
+      },
+      "Sports": {
+        en: [
+          {
+            title: "⚽ Demo: India Wins Cricket Series 2-1",
+            description: "Team India clinches thrilling victory against Australia in final match at Mumbai stadium.",
+            url: "https://example.com/india-cricket-win",
+            source: {name: "Demo Sports Daily"},
+            publishedAt: new Date().toISOString(),
+            category: "sports"
+          },
+          {
+            title: "� Demo: Indian Athletes Win 3 Medals at Asian Games",
+            description: "Track and field team brings home gold, silver, and bronze medals in record-breaking performance.",
+            url: "https://example.com/asian-games-medals",
+            source: {name: "Demo Sports Weekly"},
+            publishedAt: new Date().toISOString(),
+            category: "sports"
+          }
+        ],
+        hi: [
+          {
+            title: "⚽ डेमो: भारत ने क्रिकेट सीरीज 2-1 से जीता",
+            description: "टीम इंडिया ने मुंबई स्टेडियम में ऑस्ट्रेलिया के खिलाफ रोमांचक जीत हासिल कर ली।",
+            url: "https://example.com/india-cricket-win",
+            source: {name: "डेमो खेल डेली"},
+            publishedAt: new Date().toISOString(),
+            category: "sports"
+          }
+        ],
+        te: [
+          {
+            title: "⚽ డెమో: భారత్ క్రికెట్ సీరీజ్ 2-1 తో గెలుగు",
+            description: "భారత జటమ్ ముంబై స్టేడియంలో ఆస్ట్రేలియా ఖలాడలి విజయిం గెలుగు.",
+            url: "https://example.com/india-cricket-win",
+            source: {name: "డెమో ఖేల డేలీ"},
+            publishedAt: new Date().toISOString(),
+            category: "sports"
+          }
+        ]
+      }
+    };
+    
+    // Get content for current language and category, fallback to English
+    const langContent = demoData[currentCat] || {};
+    const articles = langContent[currentLang] || langContent["en"] || [];
+    newsCache[cacheKey] = {articles, ts:Date.now()};
+    renderNewsGrid(articles);
+  }
+}
+ 
+function renderNewsGrid(articles) {
+  const t = T[currentLang]||T.en;
+  document.getElementById("news-count-lbl").textContent = `${articles.length} articles • Updated now`;
+  const wrap = document.getElementById("news-grid-wrap");
+  if(!articles.length) {
+    wrap.innerHTML = `<div class="err-box">No articles found for this category. Try another category.</div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="news-grid">${articles.map((a,i)=>{
+    const isSaved = savedArticles.some(s=>s.url===a.url);
+    const date = a.publishedAt?new Date(a.publishedAt).toLocaleDateString():"";
+    const cat = (a.category||"general").toLowerCase();
+    const icon = CAT_ICONS[a.category]||"📰";
+    return `<div class="ng-card" style="animation:fadeUp .4s ${i*.04}s ease both">
+      <div class="ng-placeholder">${icon}</div>
+      <div class="ng-body">
+        <div class="ng-cat ${cat}">${a.category||"General"}</div>
+        <div class="ng-title">${escHtml(a.title)}</div>
+        ${a.description?`<div class="ng-desc">${escHtml(a.description)}</div>`:""}
+        <div class="ng-foot">
+          <span class="ng-source">${a.source?.name||"Unknown"}</span>
+          <span class="ng-date">${date}</span>
+        </div>
+        <div class="ng-acts">
+          <button class="ng-btn" onclick="summarizeArticle(${JSON.stringify({title:a.title,description:a.description||""}).replace(/"/g,"&quot;")})">✨ AI Summary</button>
+          <button class="ng-btn${isSaved?" saved":""}" onclick="toggleSaveFromGrid(this,${JSON.stringify(a).replace(/"/g,"&quot;")})">
+            ${isSaved?"⭐ Saved":"🔖 "+t.save}
+          </button>
+          <button class="ng-btn" onclick="shareText('${escHtml(a.url||"")}')">🔗 ${t.share}</button>
+          ${a.url?`<a class="ng-btn" href="${a.url}" target="_blank" rel="noopener">${t.read}</a>`:""}
+        </div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+ 
+function toggleSaveFromGrid(btn, articleData) {
+  if(typeof articleData==="string") articleData=JSON.parse(articleData.replace(/&quot;/g,'"'));
+  const t = T[currentLang]||T.en;
+  const isSaved = savedArticles.some(a=>a.url===articleData.url);
+  if(isSaved){savedArticles=savedArticles.filter(a=>a.url!==articleData.url);btn.className="ng-btn";btn.textContent="🔖 "+t.save;toast("Removed","info");}
+  else{savedArticles=[...savedArticles,{...articleData,savedAt:new Date().toISOString()}];btn.className="ng-btn saved";btn.textContent="⭐ Saved";toast("Saved! ⭐","ok");}
+  if(currentUser){currentUser.savedArticles=savedArticles;localStorage.setItem("na_user",JSON.stringify(currentUser));const users=JSON.parse(localStorage.getItem("na_users")||"[]");const idx=users.findIndex(u=>u.id===currentUser.id);if(idx>=0){users[idx]=currentUser;localStorage.setItem("na_users",JSON.stringify(users));}}
+  updateSavedBadge();
+}
+ 
+// ── SAVED PAGE ──────────────────────────────────────────────────────────────────
+function renderSaved() {
+  const t = T[currentLang]||T.en;
+  document.getElementById("saved-count-lbl").textContent = `${savedArticles.length} article${savedArticles.length!==1?"s":""} saved`;
+  const wrap = document.getElementById("saved-list-wrap");
+  if(!savedArticles.length) {
+    wrap.innerHTML = `<div class="saved-empty"><div style="font-size:3.5rem;margin-bottom:1rem;opacity:.4">🔖</div><div style="font-weight:700;color:var(--text);margin-bottom:.4rem">${t.no_saved}</div><div style="font-size:.82rem;color:var(--text2)">${t.no_saved_sub}</div><button class="quick-btn" style="margin-top:1.5rem" onclick="showPage('news');loadNews()">Browse News →</button></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="saved-list">${savedArticles.map((a,i)=>{
+    const cat = a.category||"general";
+    const icon = CAT_ICONS[a.category]||"📰";
+    const date = a.savedAt?new Date(a.savedAt).toLocaleDateString():"";
+    return `<div class="sv-item">
+      <div class="sv-icon">${icon}</div>
+      <div style="flex:1">
+        <div class="sv-src">${a.source?.name||"Unknown"} • Saved ${date}</div>
+        <div class="sv-title">${escHtml(a.title)}</div>
+        ${a.description?`<div class="sv-desc">${escHtml(a.description)}</div>`:""}
+        <div class="sv-acts">
+          <button class="sv-btn green" onclick="summarizeArticle(${JSON.stringify({title:a.title,description:a.description||""}).replace(/"/g,"&quot;")})">✨ Summarize</button>
+          ${a.url?`<a class="sv-btn green" href="${a.url}" target="_blank" rel="noopener">${T[currentLang]?.read||"Read More"}</a>`:""}
+          <button class="sv-btn" onclick="removeSaved(${i})">🗑️ Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+ 
+function removeSaved(idx) {
+  savedArticles.splice(idx,1);
+  if(currentUser){currentUser.savedArticles=savedArticles;localStorage.setItem("na_user",JSON.stringify(currentUser));const users=JSON.parse(localStorage.getItem("na_users")||"[]");const i=users.findIndex(u=>u.id===currentUser.id);if(i>=0){users[i]=currentUser;localStorage.setItem("na_users",JSON.stringify(users));}}
+  updateSavedBadge();
+  renderSaved();
+  toast("Article removed","info");
+}
+ 
+// ── VOICE INPUT ──────────────────────────────────────────────────────────────
+function toggleMic() {
+  const btn = document.getElementById("mic-btn");
+  if(recognitionActive) {
+    recognitionRef?.stop(); recognitionActive=false;
+    btn.classList.remove("listening"); btn.textContent="🎙️"; return;
+  }
+  if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)) {
+    toast("Voice input requires Chrome browser","warn"); return;
+  }
+  const R = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  const langMap = {en:"en-IN",hi:"hi-IN",te:"te-IN",ta:"ta-IN",bn:"bn-IN",ml:"ml-IN"};
+  R.lang = langMap[currentLang]||"en-IN";
+  R.onstart = ()=>{ recognitionActive=true; btn.classList.add("listening"); btn.textContent="🔴"; };
+  R.onresult = (e)=>{ const t=e.results[0][0].transcript; document.getElementById("chat-inp").value=t; recognitionActive=false; btn.classList.remove("listening"); btn.textContent="🎙️"; };
+  R.onend = ()=>{ recognitionActive=false; btn.classList.remove("listening"); btn.textContent="🎙️"; };
+  R.onerror = ()=>{ recognitionActive=false; btn.classList.remove("listening"); btn.textContent="🎙️"; toast("Voice error. Try again.","err"); };
+  recognitionRef=R; R.start();
+}
+ 
+// ── CLICK OUTSIDE TO CLOSE AUTOCOMPLETE ──────────────────────────────────────
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#search-bar")) document.getElementById("ac-drop")?.classList.add("hidden");
+  if(!e.target.closest(".profile-dd-wrap")) document.getElementById("profile-dd")?.classList.add("hidden");
+});
+ 
+// ── AUTO LOGIN ──────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", ()=>{
+  const saved = localStorage.getItem("na_user");
+  if(saved) {
+    try { loginUser(JSON.parse(saved)); } catch(e) { localStorage.removeItem("na_user"); }
+  }
+  
+  // Load saved language preference
+  const savedLang = localStorage.getItem("na_lang");
+  if(savedLang) {
+    currentLang = savedLang;
+    document.getElementById("lang-sel").value = savedLang;
+  }
+  
+  // Load saved theme preference
+  const savedTheme = localStorage.getItem("na_theme");
+  if(savedTheme) {
+    currentTheme = savedTheme;
+    document.body.setAttribute("data-theme", savedTheme);
+    document.getElementById("theme-btn").textContent = savedTheme==="dark"?"☀️":"🌙";
+  }
+});
+</script>
+</body>
+</html>
